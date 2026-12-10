@@ -41,8 +41,11 @@ def main():
         if h.exists():
             parts.append(h.read_text(encoding="utf-8").rstrip() + "\n\n---\n")
         else:
-            parts.append(f"# {code}. {title}\n\n**Источник:** конспект лекций, стр. PDF {a}–{b} "
-                         f"(печатная стр. = PDF + 4).\n\n---\n")
+            if a == b == 1:
+                source = "PDF 1 (отдельный титул без печатного номера)"
+            else:
+                source = f"PDF {a}–{b}, печ. {a + 5}–{b + 5}"
+            parts.append(f"# {code}. {title}\n\n**Источник:** конспект лекций, стр. {source}.\n\n---\n")
         parts.append(f"## Полный текст раздела (дословно, текстовый слой PDF)\n\n"
                      f"Метка `<!-- стр. N -->` = страница PDF. Формулы и таблицы текстовый слой может портить — "
                      f"сверять с рисунком страницы `рисунки/{code}/стрNNN.jpg`.\n")
@@ -50,7 +53,8 @@ def main():
             txt = (PAGES / f"стр{i:03d}.txt").read_text(encoding="utf-8").rstrip()
             fig = FIG / code / f"стр{i:03d}.jpg"
             figline = f"\n🖼 рисунок страницы: `рисунки/{code}/стр{i:03d}.jpg`\n" if fig.exists() else ""
-            parts.append(f"\n<!-- стр. {i} -->\n### стр. {i} (печ. {i+4})\n{figline}\n```text\n{txt}\n```\n")
+            page_label = "титул без печатного номера" if i == 1 else f"печ. {i + 5}"
+            parts.append(f"\n<!-- стр. {i} -->\n### стр. {i} ({page_label})\n{figline}\n```text\n{txt}\n```\n")
         (OUT / f"{code}_{name}.md").write_text("\n".join(parts), encoding="utf-8")
     # индекс для поиска фраз: одна строка = одна страница (переносы строк склеены)
     import re
